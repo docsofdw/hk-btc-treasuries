@@ -5,12 +5,26 @@ export const runtime = 'edge';
 /**
  * Cron job to run dynamic AI discovery for new Bitcoin holdings
  * Thin wrapper that calls the dynamic-data-updater Edge Function
+ *
+ * Paused by default. Set DYNAMIC_UPDATE_ENABLED=true to run.
  */
 export async function GET(request: NextRequest) {
   // Verify cron secret for security
   const authHeader = request.headers.get('authorization');
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  // Default off: only the exact string 'true' re-enables the Perplexity job
+  if (process.env.DYNAMIC_UPDATE_ENABLED !== 'true') {
+    console.log('[Cron] Dynamic update skipped: job is paused');
+    return NextResponse.json({
+      success: true,
+      skipped: true,
+      paused: true,
+      message: 'Dynamic update job is paused. Set DYNAMIC_UPDATE_ENABLED=true to re-enable.',
+      timestamp: new Date().toISOString(),
+    });
   }
 
   try {

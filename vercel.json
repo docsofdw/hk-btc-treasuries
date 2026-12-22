@@ -30,10 +30,6 @@
     {
       "path": "/api/cron/scan-filings",
       "schedule": "0 */2 * * *"
-    },
-    {
-      "path": "/api/cron/dynamic-update",
-      "schedule": "0 */4 * * *"
     }
   ]
 } 
